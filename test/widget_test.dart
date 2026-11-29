@@ -1,17 +1,18 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'package:state_management_demo/main.dart';
-import 'package:state_management_demo/providers/cart_provider.dart';
+
+/// Memasang [MyApp] di dalam [ProviderScope] baru yang terisolasi per test.
+Future<void> pumpCartApp(WidgetTester tester) async {
+  await tester.pumpWidget(const ProviderScope(child: MyApp()));
+}
 
 void main() {
   testWidgets('Tambah barang lalu checkout mengosongkan keranjang',
       (tester) async {
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => CartProvider(),
-      child: const MyApp(),
-    ));
+    await pumpCartApp(tester);
 
     await tester.tap(find.byIcon(Icons.add).first); // tambah Laptop
     await tester.pumpAndSettle(); // animasi SnackBar muncul
@@ -28,10 +29,7 @@ void main() {
 
   testWidgets('Hapus per item mengurangi total dan mengosongkan keranjang',
       (tester) async {
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => CartProvider(),
-      child: const MyApp(),
-    ));
+    await pumpCartApp(tester);
 
     // Pastikan harga di Katalog memakai format Rupiah
     expect(find.text('Rp 10.000.000'), findsOneWidget);
@@ -73,12 +71,32 @@ void main() {
     expect(find.text('Total: Rp 0'), findsOneWidget);
   });
 
+  testWidgets('Menghapus satu item duplikat hanya menghapus satu kemunculan',
+      (tester) async {
+    await pumpCartApp(tester);
+
+    // Tambah Mouse dua kali
+    await tester.tap(find.byIcon(Icons.add).at(1));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.add).at(1));
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.shopping_cart));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mouse'), findsNWidgets(2));
+    expect(find.text('Total: Rp 400.000'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.delete).first);
+    await tester.pump();
+
+    expect(find.text('Mouse'), findsOneWidget);
+    expect(find.text('Total: Rp 200.000'), findsOneWidget);
+  });
+
   testWidgets('Badge keranjang tampil saat ada barang dan hilang saat kosong',
       (tester) async {
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => CartProvider(),
-      child: const MyApp(),
-    ));
+    await pumpCartApp(tester);
 
     // Saat keranjang kosong, label badge tidak tampil
     final badgeEmpty = tester.widget<Badge>(find.byType(Badge));

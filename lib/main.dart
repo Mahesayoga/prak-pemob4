@@ -1,17 +1,15 @@
-// Langkah 4 — Mendaftarkan Provider
+// Tugas 4 — Mendaftarkan ProviderScope (Riverpod)
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'providers/cart_provider.dart';
 import 'screens/cart_screen.dart';
 import 'screens/catalog_screen.dart';
 
 void main() {
   runApp(
-    // Bungkus aplikasi agar CartProvider bisa diakses dari semua halaman.
-    ChangeNotifierProvider(
-      create: (context) => CartProvider(),
-      child: const MyApp(),
+    // Bungkus aplikasi dengan ProviderScope agar semua provider Riverpod aktif.
+    const ProviderScope(
+      child: MyApp(),
     ),
   );
 }
@@ -32,7 +30,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
-// TODO(Tugas 4 - nilai tambahan): Refactoring challenge.
-// Buat ulang aplikasi yang sama dengan Riverpod, Bloc, atau GetX
-// (sebaiknya di branch/proyek terpisah), lalu bandingkan di laporan.

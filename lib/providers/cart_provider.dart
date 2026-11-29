@@ -1,29 +1,38 @@
-// Langkah 3 — State Management ("otak" aplikasi)
-import 'package:flutter/foundation.dart';
+// Tugas 4 — State Management dengan Riverpod
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/item.dart';
 
-class CartProvider extends ChangeNotifier {
-  // Daftar item (private, hanya bisa diubah dari kelas ini)
-  final List<Item> _items = [];
-
-  // Getter untuk dibaca dari luar (tidak bisa diubah langsung)
-  List<Item> get items => List.unmodifiable(_items);
-
-  int get totalPrice => _items.fold(0, (sum, item) => sum + item.price);
+/// Mengelola state daftar item keranjang menggunakan Riverpod [Notifier].
+class CartNotifier extends Notifier<List<Item>> {
+  @override
+  List<Item> build() => const [];
 
   void addItem(Item item) {
-    _items.add(item);
-    notifyListeners(); // PENTING: memberi tahu UI bahwa data berubah
+    state = [...state, item];
   }
 
   void removeItem(Item item) {
-    _items.remove(item);
-    notifyListeners();
+    final index = state.indexOf(item);
+    if (index == -1) return;
+    // Hapus hanya kemunculan pertama agar perilakunya identik dengan List.remove.
+    state = [
+      ...state.sublist(0, index),
+      ...state.sublist(index + 1),
+    ];
   }
 
   void clearCart() {
-    _items.clear();
-    notifyListeners();
+    state = const [];
   }
 }
+
+final cartProvider = NotifierProvider<CartNotifier, List<Item>>(
+  CartNotifier.new,
+);
+
+/// Provider turunan untuk menghitung total harga keranjang secara otomatis.
+final cartTotalPriceProvider = Provider<int>((ref) {
+  final items = ref.watch(cartProvider);
+  return items.fold(0, (sum, item) => sum + item.price);
+});
