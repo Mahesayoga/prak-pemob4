@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/cart_provider.dart';
+import '../utils/currency_formatter.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -25,13 +26,11 @@ class CartScreen extends StatelessWidget {
                           final item = cart.items[index];
                           return ListTile(
                             title: Text(item.name),
-                            // TODO(Tugas 3 - wajib): Format Rupiah (sama seperti di Katalog).
-                            subtitle: Text('Rp ${item.price}'),
-                            // TODO(Tugas 1b - wajib): Hapus per item — bagian tampilan.
-                            // Tambahkan properti trailing berupa IconButton dengan
-                            // ikon tempat sampah (Icons.delete) yang memanggil
-                            // cart.removeItem(item). Selesai jika item hilang dari
-                            // daftar dan total harga ikut berkurang.
+                            subtitle: Text(formatRupiah(item.price)),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.delete),
+                              onPressed: () => cart.removeItem(item),
+                            ),
                           );
                         },
                       ),
@@ -43,8 +42,7 @@ class CartScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      // TODO(Tugas 3 - wajib): Format Rupiah untuk total harga.
-                      'Total: Rp ${cart.totalPrice}',
+                      'Total: ${formatRupiah(cart.totalPrice)}',
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.bold),
                     ),
